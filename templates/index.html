@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AI-powered data analytics platform - Upload CSV, Excel, or SQLite datasets and interact using natural language">
+    <title>Smart Analyser | Smart Analytics Platform</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Plotly.js for charts -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                            <path d="M2 17l10 5 10-5" />
+                            <path d="M2 12l10 5 10-5" />
+                        </svg>
+                    </div>
+                    <span class="logo-text">Smart Analyser</span>
+                </div>
+            </div>
+
+            <!-- API Key Section -->
+            <div class="sidebar-section">
+                <div class="section-title">Configuration</div>
+                <div class="api-key-input">
+                    <input type="password" id="apiKeyInput" placeholder="Enter Gemini API Key">
+                    <button id="saveApiKey" class="btn-icon" title="Save API Key">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12l5 5L20 7" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="apiKeyStatus" class="status-badge hidden">
+                    <span class="status-dot"></span>
+                    <span class="status-text">API Connected</span>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="sidebar-section">
+                <div class="section-title">Dataset</div>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="fileInput" accept=".csv,.xlsx,.db" hidden>
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                    </div>
+                    <p class="upload-text">Drop data file here</p>
+                    <p class="upload-hint">CSV, Excel, or SQLite</p>
+                </div>
+                <div id="fileInfo" class="file-info hidden">
+                    <div class="file-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg>
+                    </div>
+                    <div class="file-details">
+                        <span id="fileName" class="file-name">dataset.csv</span>
+                        <span id="fileStats" class="file-stats">0 rows • 0 columns</span>
+                    </div>
+                    <button id="removeFile" class="btn-icon btn-danger" title="Remove file">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="sidebar-footer">
+                <p>Powered by Gemini AI</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content full-width">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h1>Data Analytics Dashboard</h1>
+                    <p class="header-subtitle">Upload a dataset to get started</p>
+                </div>
+                <div class="header-right">
+                    <div class="stats-pills" id="statsPills">
+                        <!-- Stats will be inserted here -->
+                    </div>
+                </div>
+            </header>
+
+            <!-- Welcome State -->
+            <div id="welcomeState" class="welcome-state">
+                <div class="welcome-content">
+                    <div class="welcome-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 6v6l4 2" />
+                        </svg>
+                    </div>
+                    <h2>Welcome to Smart Analyser</h2>
+                    <p>Upload a CSV, Excel, or SQLite file to unlock powerful AI-driven insights, visualizations, and
+                        natural language
+                        data interaction.</p>
+                    <div class="feature-highlights">
+                        <div class="feature">
+                            <div class="feature-icon">📊</div>
+                            <span>Auto Visualizations</span>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon">🤖</div>
+                            <span>AI Insights</span>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon">💬</div>
+                            <span>Natural Language</span>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon">⚡</div>
+                            <span>CRUD Operations</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Content (hidden until file uploaded) -->
+            <div id="dashboardContent" class="dashboard-content hidden">
+                <!-- Stats Cards -->
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Stats cards will be inserted here -->
+                </div>
+
+                <!-- AI Insights Section -->
+                <div class="section-card insights-section">
+                    <div class="section-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 16v-4" />
+                                <path d="M12 8h.01" />
+                            </svg>
+                            AI Analysis
+                        </h2>
+                        <!-- <span class="badge badge-ai">Powered by Gemini</span> -->
+                    </div>
+                    <div id="insightsContent" class="insights-content">
+                        <!-- AI insights will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="section-card charts-section">
+                    <div class="section-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="20" x2="18" y2="10" />
+                                <line x1="12" y1="20" x2="12" y2="4" />
+                                <line x1="6" y1="20" x2="6" y2="14" />
+                            </svg>
+                            Visualizations
+                        </h2>
+                    </div>
+                    <div id="chartsGrid" class="charts-grid">
+                        <!-- Charts will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Data Table Section -->
+                <div class="section-card table-section">
+                    <div class="section-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                                <line x1="3" y1="9" x2="21" y2="9" />
+                                <line x1="3" y1="15" x2="21" y2="15" />
+                                <line x1="9" y1="3" x2="9" y2="21" />
+                            </svg>
+                            Data Preview
+                        </h2>
+                        <div class="table-controls">
+                            <div class="table-search">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8" />
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                                <input type="text" id="tableSearch" placeholder="Search table...">
+                            </div>
+                            <button class="btn-secondary" id="prevPage" disabled>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="15 18 9 12 15 6" />
+                                </svg>
+                            </button>
+                            <span id="pageInfo">Page 1 of 1</span>
+                            <button class="btn-secondary" id="nextPage" disabled>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="9 18 15 12 9 6" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="dataTable" class="data-table">
+                            <thead id="tableHead"></thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Chat Button -->
+    <button class="chat-fab" id="chatFab" title="Chat with AI">
+        <svg class="fab-icon-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+        </svg>
+        <svg class="fab-icon-close hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+        <span class="fab-badge hidden" id="chatBadge">1</span>
+    </button>
+
+    <!-- Chat Popup Window -->
+    <div class="chat-popup" id="chatPopup">
+        <div class="chat-popup-header">
+            <div class="chat-popup-title">
+                <div class="chat-popup-avatar">🤖</div>
+                <div class="chat-popup-info">
+                    <span class="chat-popup-name">Smart Data Assistant</span>
+                    <span class="chat-popup-status">Online</span>
+                </div>
+            </div>
+            <div class="chat-popup-actions">
+                <button class="btn-icon-sm" id="maximizeChat" title="Maximize">
+                    <svg class="icon-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" />
+                    </svg>
+                    <svg class="icon-minimize hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <path
+                            d="M8 3v3a2 2 0 01-2 2H3m18 0h-3a2 2 0 01-2-2V3m0 18v-3a2 2 0 012-2h3M3 16h3a2 2 0 012 2v3" />
+                    </svg>
+                </button>
+                <button class="btn-icon-sm" id="clearChat" title="Clear chat">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+                    </svg>
+                </button>
+                <button class="btn-icon-sm" id="closeChat" title="Close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="chat-popup-messages" id="chatMessages">
+            <div class="message assistant">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <p>Hello! I'm your Smart data assistant. I can help you:</p>
+                    <ul>
+                        <li><strong>View data:</strong> "Show sales by region"</li>
+                        <li><strong>Get insights:</strong> "Summarize this data"</li>
+                        <li><strong>Edit data:</strong> "Remove null rows"</li>
+                        <li><strong>Download:</strong> "Give me updated CSV"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-popup-input">
+            <textarea id="chatInput" placeholder="Ask about your data..." rows="1" disabled></textarea>
+            <button class="send-btn" id="sendBtn" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Download Preview Modal -->
+    <div class="modal-overlay" id="downloadPreviewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                    Preview Modified Data
+                </h3>
+                <button class="btn-icon-sm" id="closePreviewModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="preview-info" id="previewInfo">
+                    <!-- Preview info will be inserted here -->
+                </div>
+                <div class="preview-table-wrapper">
+                    <table class="preview-table" id="previewTable">
+                        <thead id="previewTableHead"></thead>
+                        <tbody id="previewTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelDownload">Cancel</button>
+                <button class="btn-primary" id="confirmDownload">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Download CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p id="loadingText">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+</body>
+
+
+</html>
+
+

@@ -1,4 +1,4 @@
-# Smart Data Analyser
+# DataWhisper
 
 An AI-powered conversational data analytics platform that allows users to upload CSV datasets and interact with them using natural language. Powered by Google Gemini API.
 
@@ -16,7 +16,7 @@ An AI-powered conversational data analytics platform that allows users to upload
 ### 1. Install Dependencies
 
 ```bash
-cd d:\Anti_Projects\AI_Data_Analyser
+cd d:\Projects\DataWhisper
 pip install -r requirements.txt
 ```
 
@@ -70,7 +70,7 @@ The application will be available at: **http://localhost:5000**
 ## Project Structure
 
 ```
-Smart_Data_Analyser/
+DataWhisper/
 ├── app.py                 # Flask application
 ├── config.py              # Configuration
 ├── requirements.txt       # Dependencies
